@@ -1,0 +1,8 @@
+{
+  "schema": "bipu.humanpower.v1",
+  "actions": [
+    {"authority": "AuTHorityAddrEXAMPLE0000000000000000000000000000000", "action": "verified_review", "count": 3, "verified": true},
+    {"authority": "AuTHorityAddrEXAMPLE0000000000000000000000000000000", "action": "report_delivered", "count": 1, "verified": true},
+    {"authority": "An0therAddrEXAMPLE0000000000000000000000000000000000000", "action": "review", "count": 2, "verified": false}
+  ]
+}

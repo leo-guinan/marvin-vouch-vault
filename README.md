@@ -11,6 +11,25 @@ and returned at expiry. See `SPEC.md` for the full design.
   lock → vault holds SPX → early unlock FAILS → expiry → unlock returns SPX.
 - **Not deployed to any live network.** Mainnet is a separate, reviewed step.
 
+## BELIEF counter & HUMANPOWER merge
+
+`scripts/belief_counter.py` reads the program's on-chain Vouch accounts from the
+RPC and computes the public `BELIEF x HUMANPOWER = MARVIN` counter:
+
+```bash
+# mainnet (reads zeros until the program is deployed and SPX is locked)
+python3 scripts/belief_counter.py --program HwGW3TjeEv5QQamu8s5QmH7gAMDr3NiCi4FKzxwTT1KR  # git-secret-ignore
+
+# devnet (--rpc) with an off-chain verified-work ledger merged in
+python3 scripts/belief_counter.py --rpc https://api.devnet.solana.com \
+    --program <devnet_program_id> --spx-mint <devnet_spx_mint> \
+    --humanpower scripts/example_humanpower.json
+```
+
+The `--humanpower` file is a `bipu.humanpower.v1` ledger of off-chain verified
+work actions; only `verified: true` rows count. Missing/unparseable ledgers
+yield zero work — never fabricated. `marvin = believers * verified_actions`.
+
 ## Build
 
 Requires a modern Solana toolchain (the bundled rust must be ≥1.85 to build
