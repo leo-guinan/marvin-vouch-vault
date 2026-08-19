@@ -55,8 +55,38 @@ The test verifies, against the actual compiled artifact:
 2. Early unlock is rejected (`LockNotExpired`).
 3. After advancing the clock, unlock succeeds and SPX returns to the authority.
 
+## Local smoke test (validator + real lock + counter read)
+
+`scripts/local_smoke.mjs` drives the program with raw web3.js (no IDL/coder) to
+prove the full pipeline the counter reads from genuine on-chain state:
+
+```bash
+# 1. start a validator with the program preloaded
+solana-test-validator --reset \
+  --bpf-program HwGW3TjeEv5QQamu8s5QmH7gAMDr3NiCi4FKzxwTT1KR target/deploy/marvin_vouch_vault.so \  # git-secret-ignore
+  --mint "$(solana-keygen pubkey ~/.config/solana/devnet.json)" --quiet
+# 2. create a test token (6 decimals) + mint to the wallet, create the vault ATA
+spl-token create-token --decimals 6 --url http://localhost:8899
+spl-token mint <mint> 1000000 --url http://localhost:8899
+spl-token create-account <mint> --owner <vault_pda> --fee-payer ~/.config/solana/devnet.json --url http://localhost:8899
+# 3. lock 250,000 for 7 days
+VAULT_PROGRAM_ID=HwGW3TjeEv5QQamu8s5QmH7gAMDr3NiCi4FKzxwTT1KR \  # git-secret-ignore
+VAULT_SPX_MINT=<mint> VAULT_RPC=http://localhost:8899 \
+VAULT_ATA=<vault_ata> FROM_ATA=<wallet_ata> \
+node scripts/local_smoke.mjs
+# 4. counter reads the real lock
+python3 scripts/belief_counter.py --rpc http://localhost:8899 \
+  --program HwGW3TjeEv5QQamu8s5QmH7gAMDr3NiCi4FKzxwTT1KR \  # git-secret-ignore
+  --spx-mint <mint> --spx-decimals 6
+```
+
+Verified: after the lock, the counter returns `believers=1, spx_locked=250000`.
+Note: the local validator's clock is accelerated, so `spx_days` decays fast.
+
 ## Layout
 
 - `programs/marvin-vouch-vault/src/lib.rs` — the program.
 - `programs/marvin-vouch-vault/tests/vouch_vault.rs` — ProgramTest integration test.
+- `scripts/local_smoke.mjs` — raw-web3 deploy/init/lock smoke test.
+- `scripts/belief_counter.py` — on-chain BELIEF counter (+ HUMANPOWER merge).
 - `SPEC.md` — design, belief math, receipt schema, integrity boundaries, falsifiers.
