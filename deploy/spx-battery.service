@@ -1,0 +1,13 @@
+[Unit]
+Description=SPX Trust Battery (marvin-vouch-vault counter)
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/spx-battery
+EnvironmentFile=/opt/spx-battery/.env
+ExecStart=/opt/spx-battery/venv/bin/uvicorn spx_battery:app --host 127.0.0.1 --port 8840 --workers 1
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
