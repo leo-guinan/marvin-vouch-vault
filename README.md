@@ -83,10 +83,28 @@ python3 scripts/belief_counter.py --rpc http://localhost:8899 \
 Verified: after the lock, the counter returns `believers=1, spx_locked=250000`.
 Note: the local validator's clock is accelerated, so `spx_days` decays fast.
 
+## Host the counter as a service
+
+`services/belief_service.py` wraps the counter as a FastAPI service:
+
+```bash
+cd services && pip install -r requirements.txt
+VAULT_RPC=https://api.mainnet-beta.solana.com \
+VAULT_PROGRAM_ID=HwGW3TjeEv5QQamu8s5QmH7gAMDr3NiCi4FKzxwTT1KR \  # git-secret-ignore
+python3 -m uvicorn belief_service:app --port 8000
+# GET /health  -> {"status":"ok", ...}
+# GET /belief  -> the on-chain counter (honest zeros until deployed+locked)
+```
+
+Config via env: `VAULT_RPC`, `VAULT_PROGRAM_ID`, `VAULT_SPX_MINT`,
+`VAULT_SPX_DECIMALS`, `VAULT_HUMANPOWER` (optional verified-work ledger).
+
 ## Layout
 
 - `programs/marvin-vouch-vault/src/lib.rs` — the program.
 - `programs/marvin-vouch-vault/tests/vouch_vault.rs` — ProgramTest integration test.
 - `scripts/local_smoke.mjs` — raw-web3 deploy/init/lock smoke test.
 - `scripts/belief_counter.py` — on-chain BELIEF counter (+ HUMANPOWER merge).
+- `services/belief_service.py` — deployable FastAPI counter service.
+- `SECURITY_REVIEW.md` — review findings + mainnet deployment gate.
 - `SPEC.md` — design, belief math, receipt schema, integrity boundaries, falsifiers.
