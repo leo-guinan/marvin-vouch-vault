@@ -97,7 +97,16 @@ python3 -m uvicorn belief_service:app --port 8000
 ```
 
 Config via env: `VAULT_RPC`, `VAULT_PROGRAM_ID`, `VAULT_SPX_MINT`,
-`VAULT_SPX_DECIMALS`, `VAULT_HUMANPOWER` (optional verified-work ledger).
+`VAULT_SPX_DECIMALS`, `VAULT_HUMANPOWER` (optional verified-work ledger), and
+`GAME_REGISTRY_PATH` (optional SQLite path for explicit wallet-receipt opt-ins).
+
+The game page creates a local receipt first. `POST /game-receipt` is a separate,
+consent-gated devnet wallet registry for possible future drops; it moves no funds,
+issues no financial claim, and `POST /game-receipt/revoke` removes the opt-in.
+
+## Course
+
+- `docs/courses/spx-belief-network-devnet.md` — step-by-step devnet course: SPX6900 context, fake-token allocation, belief locking, receipts, and the boundary around future payout experiments.
 
 ## Layout
 
